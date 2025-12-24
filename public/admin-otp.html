@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin – Verify OTP</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===== BODY & BACKGROUND ===== */
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0b0c2c, #1a0033, #330044);
+    background-size: 400% 400%;
+    animation: bgAnimate 12s ease infinite;
+}
+
+@keyframes bgAnimate {
+    0%,100% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+}
+
+/* ===== PARTICLE CANVAS ===== */
+canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none;
+}
+
+/* ===== BOX ===== */
+.box {
+    width: 400px;
+    padding: 40px;
+    border-radius: 22px;
+    background: rgba(0,0,0,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    text-align: center;
+    box-shadow: 0 0 35px rgba(255,0,255,0.4);
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from {transform: translateY(25px); opacity: 0;}
+    to {transform: translateY(0); opacity: 1;}
+}
+
+h2 {
+    color: #ff00ff;
+    font-size: 28px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff66ff;
+}
+
+p {
+    color: #ff99ff;
+    font-size: 14px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 5px #ff99ff;
+}
+
+/* ===== INPUTS ===== */
+input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,0,255,0.4);
+    background: rgba(0,0,0,0.5);
+    color: #ff99ff;
+    font-size: 16px;
+    outline: none;
+    margin-bottom: 18px;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #ff00ff;
+    box-shadow: 0 0 12px #ff66ff;
+}
+
+/* ===== BUTTON ===== */
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    border-radius: 14px;
+    border: none;
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ff00ff, #ff66ff);
+    color: #1a001a;
+    cursor: pointer;
+    box-shadow: 0 0 12px #ff00ff, 0 0 25px #ff66ff;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #ff00ff, 0 0 35px #ff99ff;
+}
+
+/* ===== LINKS ===== */
+a {
+    display: block;
+    margin-top: 15px;
+    color: #ff66ff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+a:hover {
+    text-shadow: 0 0 8px #ff66ff;
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="box">
+    <h2><i class="fa-solid fa-shield-halved"></i> Verify OTP</h2>
+    <p>Enter the OTP sent to your registered email and set a new password.</p>
+
+    <input id="otp" type="text" placeholder="Enter OTP">
+    <input id="newPass" type="password" placeholder="Enter new password">
+
+    <button onclick="resetPassword()">Reset Password</button>
+
+    <a href="admin-login.html"><i class="fa-solid fa-arrow-left"></i> Back to Login</a>
+</div>
+
+<script>
+// ===== RESET PASSWORD FUNCTION =====
+function resetPassword() {
+    let enteredOtp = document.getElementById("otp").value.trim();
+    let newPass = document.getElementById("newPass").value.trim();
+
+    let storedOtp = localStorage.getItem("adminResetOTP");
+    let storedEmail = localStorage.getItem("adminResetEmail");
+    let adminData = JSON.parse(localStorage.getItem("smartCityAdmin"));
+
+    if (!storedOtp || !storedEmail || !adminData) {
+        alert("OTP session expired. Please try again.");
+        return;
+    }
+
+    if (enteredOtp !== storedOtp) {
+        alert("Incorrect OTP!");
+        return;
+    }
+
+    if (!newPass) {
+        alert("Password cannot be empty.");
+        return;
+    }
+
+    adminData.adminPassword = newPass;
+    localStorage.setItem("smartCityAdmin", JSON.stringify(adminData));
+
+    localStorage.removeItem("adminResetOTP");
+    localStorage.removeItem("adminResetEmail");
+
+    alert("Password reset successful! Please login with new password.");
+    window.location.href = "admin-login.html";
+}
+
+// ===== PARTICLE ANIMATION =====
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+class Particle {
+    constructor() {
+        this.x = Math.random()*canvas.width;
+        this.y = Math.random()*canvas.height;
+        this.radius = Math.random()*3+1;
+        this.speedX = Math.random()*0.5-0.25;
+        this.speedY = Math.random()*0.5-0.25;
+        this.alpha = Math.random()*0.6+0.2;
+    }
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if(this.x<0)this.x=canvas.width;
+        if(this.x>canvas.width)this.x=0;
+        if(this.y<0)this.y=canvas.height;
+        if(this.y>canvas.height)this.y=0;
+    }
+    draw() {
+        ctx.fillStyle = `rgba(255,0,255,${this.alpha})`;
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+let particles = [];
+for(let i=0;i<80;i++) particles.push(new Particle());
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{p.update();p.draw();});
+    requestAnimationFrame(animate);
+}
+animate();
+window.addEventListener("resize",()=>{canvas.width=innerWidth; canvas.height=innerHeight;});
+</script>
+
+</body>
+</html>

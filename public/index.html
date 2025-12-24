@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart City – Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: #020d05;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Background canvas for Eco-Energy Network */
+        canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        /* Login Box */
+        .box {
+            width: 360px;
+            background: rgba(255,255,255,0.1);
+            padding: 35px;
+            border-radius: 22px;
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.35);
+            text-align: center;
+            box-shadow: 0 0 35px rgba(0,255,140,0.45);
+            animation: floatIn 0.9s ease-out;
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            color: #caffd5;
+            font-size: 28px;
+            text-shadow: 0 0 10px #00ff99;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #00c76b, #00ff9d);
+            color: #012414;
+            border: none;
+            border-radius: 14px;
+            margin-top: 18px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.35s;
+            box-shadow: 0 0 12px rgba(0,255,160,0.65);
+        }
+
+        button:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 0 20px rgba(0,255,160,0.95);
+            background: linear-gradient(90deg, #00ff9d, #00ffbf);
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(25px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="ecoCanvas"></canvas>
+
+<div class="box">
+    <h2><i class="fa-solid fa-city"></i> Smart City Portal</h2>
+
+    <button onclick="window.location.href='citizen-login.html'">
+        <i class="fa-solid fa-user"></i> Citizen Login
+    </button>
+
+    <button onclick="window.location.href='admin-login.html'">
+        <i class="fa-solid fa-user-shield"></i> Admin Login
+    </button>
+    <button onclick="window.location.href='Login.html'">
+        <i class="fa-solid fa-user-shield"></i> Main
+    </button>
+</div>
+
+<script>
+/* ★ ECO-ENERGY CONNECTED NODES BACKGROUND ★ */
+const c = document.getElementById("ecoCanvas");
+const ctx = c.getContext("2d");
+
+function size() { c.width = innerWidth; c.height = innerHeight; }
+size(); addEventListener("resize", size);
+
+const nodes = [];
+for (let i = 0; i < 90; i++) {
+    nodes.push({
+        x: Math.random() * c.width,
+        y: Math.random() * c.height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        pulse: Math.random() * Math.PI * 2
+    });
+}
+
+function animate() {
+    ctx.fillStyle = "rgba(0, 15, 5, 0.22)";
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    nodes.forEach(n1 => {
+        n1.x += n1.vx;
+        n1.y += n1.vy;
+        n1.pulse += 0.04;
+
+        if (n1.x < 0 || n1.x > c.width) n1.vx *= -1;
+        if (n1.y < 0 || n1.y > c.height) n1.vy *= -1;
+
+        const glow = Math.abs(Math.sin(n1.pulse)) * 0.7 + 0.3;
+        ctx.beginPath();
+        ctx.arc(n1.x, n1.y, 3 + glow * 2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,255,130,${0.6 + glow*0.4})`;
+        ctx.fill();
+
+        nodes.forEach(n2 => {
+            let dx = n1.x - n2.x, dy = n1.y - n2.y;
+            let dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist < 160) {
+                ctx.strokeStyle = `rgba(0,255,130,${1 - dist/160})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(n1.x, n1.y);
+                ctx.lineTo(n2.x, n2.y);
+                ctx.stroke();
+            }
+        });
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>

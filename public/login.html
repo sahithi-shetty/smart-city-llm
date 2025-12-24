@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart City – Citizen Complaint System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="complaint.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="header-row">
+        <div>
+            <h2><i class="fa-solid fa-city"></i> Smart City – Citizen Helpdesk</h2>
+            <div class="welcome" id="welcomeText"></div>
+        </div>
+        <i class="fa-solid fa-comments fa-2x"></i>
+    </div>
+
+    <p class="tagline">Describe any issue in your area – roads, water, electricity, garbage, etc.</p>
+
+    <textarea id="msg" placeholder="Example: There is a big pothole on the main road near my house..."></textarea>
+    
+    <div class="info-row">
+        <label for="location">Your Current Location:</label>
+        <input type="text" id="location" placeholder="Enter your street/area">
+    </div>
+
+    <div class="info-row">
+        <label for="fileUpload">Upload Image / File:</label>
+        <input type="file" id="fileUpload" accept="image/*">
+    </div>
+
+    <div class="hint">
+        <i class="fa-solid fa-lightbulb"></i> Tip: Include location keywords like “near bus stop”, “in Gandhi Nagar”, etc.
+    </div>
+
+    <button id="submitBtn">
+        <i class="fa-solid fa-paper-plane"></i> Submit Complaint
+    </button>
+
+    <div class="footer-links">
+        <a href="citizen-dashboard.html"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+        <a href="admin-login.html">Admin Panel <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+</div>
+
+<script>
+/* 🔐 Check if citizen logged in */
+let user = JSON.parse(localStorage.getItem("smartCityCitizen"));
+
+if (!user) {
+    alert("Please login first!");
+    window.location.href = "citizen-login.html";
+}
+
+/* Show name on screen */
+document.getElementById("welcomeText").innerText = "Welcome, " + user.citizenName;
+
+/* Complaint submit */
+document.getElementById("submitBtn").addEventListener("click", function () {
+    let msg = document.getElementById("msg").value.trim();
+    let loc = document.getElementById("location").value.trim();
+    let fileSelected = document.getElementById("fileUpload").files[0];
+
+    // 🔸 Required validation
+    if (!msg) return alert("⚠ Complaint message is required!");
+    if (!loc) return alert("⚠ Location is required!");
+    if (!fileSelected) return alert("⚠ Image upload is required!");
+
+    // Load previous complaints
+    let complaints = JSON.parse(localStorage.getItem("smartCityComplaints")) || [];
+
+    // Create complaint entry
+    let newComplaint = {
+        citizenName: user.citizenName,
+        citizenEmail: user.citizenEmail,
+        message: msg,
+        location: loc,
+        image: fileSelected.name,
+        date: new Date().toLocaleString(),
+        status: "Pending"   // 🟡 For admin
+    };
+
+    complaints.push(newComplaint);
+    localStorage.setItem("smartCityComplaints", JSON.stringify(complaints));
+
+    alert("✔ Complaint submitted successfully!");
+    window.location.href = "citizen-dashboard.html";
+});
+</script>
+
+</body>
+</html>

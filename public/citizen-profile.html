@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Citizen Profile – Smart City</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #00b894;
+            --primary-dark: #007b60;
+            --gold: #f6c101;
+            --bg-gradient: linear-gradient(135deg, #6ef3c5, #b5ffe4, #e6fff7);
+            --card-bg: white;
+            --shadow: 0 10px 30px rgba(0,0,0,0.18);
+            --text: #004235;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 35px 0;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 930px;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .profile-pic {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            background: linear-gradient(135deg, #00b894, #48e3c1);
+        }
+
+        .profile-info h2 {
+            margin: 0;
+            font-size: 26px;
+            color: var(--primary-dark);
+        }
+
+        .profile-info p {
+            margin: 3px 0;
+            font-size: 15px;
+            color: #375853;
+        }
+
+        hr { border: 0; border-top: 2px solid #d1ffef; margin: 20px 0; }
+
+        .edit-section input {
+            width: 100%;
+            padding: 11px;
+            margin-top: 8px;
+            border-radius: 10px;
+            border: 2px solid #c7efe2;
+        }
+
+        .edit-section button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 13px;
+            background: var(--primary);
+            border: none;
+            color: white;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+        .edit-section button:hover { background: var(--primary-dark); transform: scale(1.02); }
+
+        .stats-row {
+            margin-top: 25px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--card-bg);
+            text-align: center;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: .3s;
+        }
+
+        .stat-card:hover { transform: translateY(-6px); }
+
+        .stat-card h3 {
+            margin: 10px 0 5px;
+            font-size: 28px;
+            color: var(--primary-dark);
+        }
+
+        .stat-card span { font-size: 14px; color: #406b62; }
+
+        .chart-container {
+            margin-top: 25px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .logout-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 13px;
+            background: #c60000;
+            border: none;
+            font-size: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            transition: .2s;
+        }
+        .logout-btn:hover { background: #a10000; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-pic"><i class="fa-solid fa-user"></i></div>
+            <div class="profile-info">
+                <h2 id="citizenName">Citizen Name</h2>
+                <p id="citizenEmail">citizen@gmail.com</p>
+                <p><b>Profession:</b> <span id="citizenWork"></span></p>
+                <p><b>Digital Eco Score:</b> <span id="ecoScore"></span> 🌱</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="edit-section">
+            <h3>Update Profile</h3>
+            <input id="newName" placeholder="Enter new name">
+            <input id="newWork" placeholder="Enter new work / profession">
+            <button onclick="updateProfile()">Save Changes</button>
+        </div>
+
+        <button class="logout-btn" onclick="logout()"> <i class="fa-solid fa-right-from-bracket"></i> Logout </button>
+        <a href="citizen-dashboard.html"><i class="fa-solid fa-house"></i>Back</a>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <i class="fa-solid fa-bullhorn"></i>
+            <h3 id="complaintCount">0</h3>
+            <span>Total Complaints Registered</span>
+        </div>
+        <div class="stat-card">
+            <i class="fa-solid fa-coins"></i>
+            <h3 id="goldPoints">0</h3>
+            <span>Gold Points Earned (5 per complaint)</span>
+        </div>
+        <div class="stat-card">
+            <i class="fa-solid fa-leaf"></i>
+            <h3 id="ecoBadge">0</h3>
+            <span>Eco Badge Level</span>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="dashboardChart"></canvas>
+    </div>
+</div>
+
+<script>
+    // LOGIN VALIDATION
+    let user = JSON.parse(localStorage.getItem("smartCityCitizen"));
+    if (!user) {
+        alert("Please login first!");
+        window.location.href = "citizen-login.html";
+    }
+
+    // SET PROFILE DATA
+    document.getElementById("citizenName").innerText = user.citizenName;
+    document.getElementById("citizenEmail").innerText = user.citizenEmail;
+    document.getElementById("citizenWork").innerText = user.citizenWork ?? "Not Provided";
+
+    // COMPLAINT POINTS + ECO GRAPHICS
+    let complaints = JSON.parse(localStorage.getItem("smartCityComplaints")) || [];
+    let list = complaints.filter(c => c.email === user.citizenEmail);
+
+    let gold = list.length * 5;
+    let ecoScore = 30 + list.length * 7;
+    let ecoBadge = Math.floor(ecoScore / 25);
+
+    document.getElementById("complaintCount").innerText = list.length;
+    document.getElementById("goldPoints").innerText = gold + " GP";
+    document.getElementById("ecoScore").innerText = ecoScore;
+    document.getElementById("ecoBadge").innerText = ecoBadge;
+
+    // UPDATE PROFILE
+    function updateProfile() {
+        let name = document.getElementById("newName").value.trim();
+        let work = document.getElementById("newWork").value.trim();
+
+        if (!name && !work) { alert("Enter something to update"); return; }
+
+        if (name) user.citizenName = name;
+        if (work) user.citizenWork = work;
+
+        localStorage.setItem("smartCityCitizen", JSON.stringify(user));
+        alert("Profile Updated!");
+
+        location.reload();
+    }
+
+    // CHART VISUAL
+    new Chart(document.getElementById("dashboardChart"), {
+        type: "bar",
+        data: {
+            labels: ["Complaints", "Gold Points", "Eco Score"],
+            datasets: [{
+                label: "Citizen Progress",
+                data: [list.length, gold, ecoScore],
+                backgroundColor: ["#00b894", "#f6c101", "#2ecc71"]
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    // LOGOUT
+    function logout() {
+        localStorage.removeItem("smartCityCitizen");
+        alert("Logged out successfully!");
+        window.location.href = "citizen-login.html";
+    }
+</script>
+</body>
+</html>

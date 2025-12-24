@@ -1,0 +1,164 @@
+/* ========== GLOBAL THEME (Purple + Auto Dark Mode) ========== */
+:root {
+  --bg1: #b56bff;
+  --bg2: #d8c0ff;
+  --card-bg: #ffffff;
+  --text-main: #2b133b;
+  --text-sub: #6e5a9f;
+  --primary: #7a05ff;
+  --primary-dark: #5e02cc;
+  --primary-light: #d1a8ff;
+  --border-soft: #c7b2ff;
+  --neon: rgba(145, 60, 255, 0.75);
+  --shadow-soft: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg1: #3d164f;
+    --bg2: #0d0215;
+    --card-bg: #1a1025;
+    --text-main: #f5ecff;
+    --text-sub: #c5b4ff;
+    --primary: #c38bff;
+    --primary-dark: #a56dff;
+    --primary-light: #e2c3ff;
+    --border-soft: #7f6ad9;
+    --neon: rgba(220, 170, 255, 0.75);
+    --shadow-soft: 0 12px 40px rgba(0, 0, 0, 0.9);
+  }
+}
+
+/* ========== BACKGROUND ========== */
+body {
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  background-size: 250% 250%;
+  animation: gradientShift 10s ease-in-out infinite;
+  transition: background 0.4s ease;
+}
+
+/* ========== CARD / BOX STYLING ========== */
+.box,
+.container,
+.card {
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+  background: var(--card-bg);
+  animation: floatIn 0.7s ease-out, glowPulse 6s ease-in-out infinite;
+  backdrop-filter: blur(5px);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.box:hover,
+.container:hover,
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px var(--neon);
+}
+
+/* Headings */
+h1, h2, h3 {
+  font-weight: 700;
+  color: var(--text-main);
+  text-shadow: 0 0 8px rgba(255,255,255,0.25);
+}
+
+/* ========== BUTTONS ========== */
+button {
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-size: 17px;
+  transition: 0.35s ease;
+  box-shadow: 0 0 16px var(--neon);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Glowing neon hover effect */
+button:hover {
+  background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 0 22px var(--neon), 0 0 38px var(--neon);
+}
+
+/* Button shimmer animation */
+button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.32);
+  transform: skewX(-20deg);
+  transition: 0.4s;
+}
+
+button:hover::before {
+  left: 130%;
+}
+
+/* ========== INPUTS ========== */
+input,
+textarea,
+select {
+  border-radius: 12px;
+  border: 2px solid var(--border-soft);
+  padding: 10px 12px;
+  outline: none;
+  transition: 0.25s ease;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text-main);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 8px var(--neon);
+}
+
+/* ========== LINKS ========== */
+a {
+  color: var(--primary-dark);
+  font-weight: 600;
+  transition: 0.25s ease;
+}
+a:hover {
+  color: var(--primary);
+  text-shadow: 0 0 10px var(--neon);
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+@keyframes floatIn {
+  0% { transform: translateY(12px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 16px rgba(0,0,0,0.12); }
+  50% { box-shadow: 0 0 28px var(--neon); }
+}
+
+/* ========== LOADER ========== */
+.loader {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  animation: spin 0.8s infinite linear;
+  margin: auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.hidden { display: none; }

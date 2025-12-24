@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Citizen Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+
+        /* --- DIGITAL ECO BACKGROUND --- */
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(130deg, #00b973, #00764f, #00d494);
+            background-size: 350% 350%;
+            animation: ecoBG 9s ease infinite;
+        }
+        @keyframes ecoBG {
+            0%,100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* --- FLOATING LEAF PARTICLES --- */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            filter: drop-shadow(0px 0px 6px rgba(0,255,70,.9));
+        }
+
+        /* --- LOGIN GLASS BOX --- */
+        .box {
+            width: 430px;
+            backdrop-filter: blur(18px);
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 22px;
+            padding: 40px 45px;
+            text-align: center;
+            box-shadow: 0 0 35px rgba(0,0,0,0.25);
+            animation: fadeIn 0.6s ease-out;
+        }
+        @keyframes fadeIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0px); opacity: 1; }
+        }
+
+        h2 {
+            font-size: 29px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(255,255,255,.6);
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 2px solid #c5ffd5;
+            background: rgba(255,255,255,0.75);
+            outline: none;
+            font-size: 17px;
+        }
+        input:focus {
+            border-color: #00ff99;
+            box-shadow: 0 0 10px rgba(0,255,120,.7);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            font-size: 19px;
+            border-radius: 12px;
+            background: linear-gradient(90deg, #00ff88, #00c072);
+            color: #003717;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .25s;
+        }
+        button:hover {
+            transform: scale(1.04);
+            background: linear-gradient(90deg, #00ffc8, #00e487);
+            box-shadow: 0 0 18px rgba(0,255,100,.9);
+        }
+
+        .links a {
+            display: block;
+            margin-top: 10px;
+            color: #eaffe8;
+            font-size: 15px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: .25s;
+        }
+        .links a:hover {
+            color: #ffffff;
+            text-shadow: 0 0 10px white;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- LEAF PARTICLES -->
+<canvas id="leafCanvas"></canvas>
+
+<div class="box">
+    <h2><i class="fa-solid fa-leaf"></i> Citizen Login</h2>
+
+    <input id="email" type="email" placeholder="Enter your email">
+    <br><br>
+    <input id="password" type="password" placeholder="Enter your password">
+    <br>
+    <button onclick="loginCitizen()">Login</button>
+
+    <div class="links">
+        <a href="citizen-signup.html"><i class="fa-solid fa-user-plus"></i> Create New Citizen Account</a>
+        <a href="citizen-forgot.html"><i class="fa-solid fa-key"></i> Forgot Password?</a>
+        <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to Main Login</a>
+    </div>
+</div>
+
+<script>
+function loginCitizen() {
+    let email = document.getElementById("email").value.trim();
+    let pass = document.getElementById("password").value.trim();
+    let citizen = JSON.parse(localStorage.getItem("smartCityCitizen"));
+
+    if (!citizen) return alert("No citizen account found! Please sign up.");
+
+    if (email === citizen.citizenEmail && pass === citizen.citizenPassword) {
+        localStorage.setItem("citizenName", citizen.citizenName);
+        window.location.href = "citizen-dashboard.html";
+    } else alert("Incorrect email or password.");
+}
+</script>
+
+<!-- LEAF ANIMATION SCRIPT -->
+<script>
+const canvas = document.getElementById("leafCanvas");
+const ctx = canvas.getContext("2d");
+
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+resize(); addEventListener("resize", resize);
+
+class Leaf {
+    constructor(){
+        this.x = Math.random()*canvas.width;
+        this.y = Math.random()*canvas.height;
+        this.size = Math.random()*9 + 3;
+        this.speed = Math.random()*1 + .4;
+        this.angle = Math.random()*360;
+    }
+    draw(){
+        ctx.fillStyle = "rgba(0,255,120,.9)";
+        ctx.beginPath();
+        ctx.ellipse(this.x, this.y, this.size, this.size*0.5, this.angle, 0, Math.PI*2);
+        ctx.fill();
+    }
+    update(){
+        this.y += this.speed;
+        this.angle += 0.02;
+        if (this.y > canvas.height) this.y = -10;
+    }
+}
+
+let leaves = Array.from({length: 65}, () => new Leaf());
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    leaves.forEach(l => { l.update(); l.draw(); });
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Citizen Dashboard – Smart City</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #38b6ff, #8ce6ff);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px;
+        }
+
+        .container {
+            width: 900px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            padding: 30px 40px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #003566;
+            font-size: 28px;
+            text-align: center;
+        }
+
+        .details, .complaints {
+            background: #f4fbff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 2px solid #bfe8ff;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .label { color: #005f8c; }
+        .value { color: #002d3e; font-weight: bold; }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #0077b6;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            background: #e8f8ff;
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        tr:nth-child(even) td {
+            background: #d9f3ff;
+        }
+
+        .status {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .pending { background: #ffef9a; color:#c28b00; }
+        .accepted { background: #c2ffbf; color:#007f17; }
+        .rejected { background: #ffc6c6; color:#8c0000; }
+        .completed { background: #b7e0ff; color:#00498a; }
+
+        .logout-btn {
+            margin-top: 25px;
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #0077b6;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+        .logout-btn:hover { background: #005c8e; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2><i class="fa-solid fa-house-user"></i> Citizen Dashboard</h2>
+     <a href="citizen-profile.html"><i class="fa-solid fa-house"></i>Profile</a>
+
+    <div class="details">
+        <h3 style="margin:0; color:#003566;">Your Details</h3>
+        <div class="row"><div class="label">Name:</div><div class="value" id="nameValue"></div></div>
+        <div class="row"><div class="label">Email:</div><div class="value" id="emailValue"></div></div>
+    </div>
+
+    <div class="complaints">
+        <h3 style="margin:0; color:#003566;">Your Complaints</h3>
+        <table id="complaintsTable">
+            <tr>
+                <th>Complaint Message</th>
+                <th>Location</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </table>
+    </div>
+
+    <button class="logout-btn" onclick="logout()"> <i class="fa-solid fa-right-from-bracket"></i> Logout </button>
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+</div>
+
+<script>
+// Get logged-in citizen
+let user = JSON.parse(localStorage.getItem("smartCityCitizen"));
+
+if (!user) {
+    alert("Please login first");
+    window.location.href = "citizen-login.html";
+} else {
+    document.getElementById("nameValue").innerText = user.citizenName;
+    document.getElementById("emailValue").innerText = user.citizenEmail;
+}
+
+// Get stored complaints
+let complaints = JSON.parse(localStorage.getItem("smartCityComplaints")) || [];
+let table = document.getElementById("complaintsTable");
+
+// Show only complaints of this citizen
+complaints
+    .filter(c => c.citizenEmail === user.citizenEmail)
+    .forEach(c => {
+        let row = document.createElement("tr");
+
+        let statusClass = {
+            "Pending": "pending",
+            "Accepted": "accepted",
+            "Rejected": "rejected",
+            "Completed": "completed"
+        }[c.status] || "pending";
+
+        row.innerHTML = `
+            <td>${c.message}</td>
+            <td>${c.location}</td>
+            <td>${c.date}</td>
+            <td><span class="status ${statusClass}">${c.status}</span></td>
+        `;
+        table.appendChild(row);
+    });
+
+function logout() {
+    localStorage.removeItem("smartCityCitizen");
+    alert("Logged out successfully!");
+    window.location.href = "citizen-login.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Profile – Smart City</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: #7a05ff;
+            --primary-dark: #4d02a8;
+            --secondary: #ffb300;
+            --card-bg: #ffffff;
+            --bg-gradient: linear-gradient(135deg, #b56bff, #d4c2ff, #f5e9ff);
+            --shadow: 0 10px 30px rgba(0,0,0,0.18);
+            --text: #260141;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 35px 0;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 950px;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .profile-pic {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            background: linear-gradient(135deg, #5b00ff, #9f66ff);
+        }
+
+        .profile-info h2 {
+            margin: 0;
+            font-size: 26px;
+            color: var(--primary-dark);
+        }
+
+        .profile-info p {
+            margin: 3px 0;
+            font-size: 14.7px;
+            color: #594c70;
+        }
+
+        hr {
+            border-top: 1.6px solid #dacaff;
+            margin: 18px 0;
+        }
+
+        .extra-info {
+            font-size: 15px;
+            margin-top: 5px;
+            color: #4d3f64;
+        }
+
+        .edit-section {
+            margin-top: 15px;
+        }
+
+        .edit-section input {
+            width: 100%;
+            padding: 11px;
+            margin-top: 8px;
+            border-radius: 10px;
+            border: 2px solid #cbb2ff;
+            font-size: 15px;
+        }
+
+        .edit-section button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 13px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            background: var(--primary);
+            transition: 0.25s;
+        }
+        .edit-section button:hover {
+            background: var(--primary-dark);
+            transform: scale(1.03);
+        }
+
+        .stats-row {
+            margin-top: 30px;
+            display: flex;
+            gap: 17px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: .3s;
+        }
+
+        .stat-card i {
+            font-size: 28px;
+            color: var(--primary-dark);
+        }
+
+        .stat-card h3 {
+            font-size: 28px;
+            margin: 8px 0 4px;
+            color: var(--primary-dark);
+        }
+
+        .stat-card span {
+            font-size: 14px;
+            color: #6f5f83;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 17px;
+            margin-top: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .logout-btn {
+            margin-top: 20px;
+            width: 100%;
+            padding: 13px;
+            background: #d60000;
+            border: none;
+            font-size: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            transition: .25s;
+        }
+        .logout-btn:hover { background: #a80000; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-pic"><i class="fa-solid fa-user-shield"></i></div>
+            <div class="profile-info">
+                <h2 id="adminName">Admin Name</h2>
+                <p id="adminEmail">admin@gmail.com</p>
+                <p class="extra-info"><b>Role:</b> <span id="adminRole"></span></p>
+                <p class="extra-info"><b>Department:</b> <span id="adminDept"></span></p>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="edit-section">
+            <h3>Edit Profile</h3>
+            <input id="newName" placeholder="Enter new name">
+            <input id="newPassword" type="password" placeholder="Enter new password">
+            <button onclick="updateProfile()">Save Changes</button>
+        </div>
+        <button class="logout-btn" onclick="logout()"> <i class="fa-solid fa-right-from-bracket"></i> Logout </button>
+        <a href="admin.html"><i class="fa-solid fa-house"></i>Back</a>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <i class="fa-solid fa-bell"></i>
+            <h3 id="totalComplaints">0</h3>
+            <span>Total Complaints</span>
+        </div>
+        <div class="stat-card">
+            <i class="fa-solid fa-clock"></i>
+            <h3 id="openComplaints">0</h3>
+            <span>In Progress / Pending</span>
+        </div>
+        <div class="stat-card">
+            <i class="fa-solid fa-check"></i>
+            <h3 id="closedComplaints">0</h3>
+            <span>Completed</span>
+        </div>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="complaintChart"></canvas>
+    </div>
+</div>
+
+<script>
+    // ----- LOGIN CHECK -----
+    if (!localStorage.getItem("adminLoggedIn")) {
+        alert("Please login first!");
+        window.location.href = "admin-login.html";
+    }
+
+    // ----- LOAD ADMIN DETAILS -----
+    let admin = JSON.parse(localStorage.getItem("smartCityAdmin"));
+    document.getElementById("adminName").innerText = admin.adminName;
+    document.getElementById("adminEmail").innerText = admin.adminEmail;
+    document.getElementById("adminRole").innerText = admin.adminRole ?? "System Administrator";
+    document.getElementById("adminDept").innerText = admin.adminDept ?? "Citizen Service Dept";
+
+    // ----- UPDATE PROFILE -----
+    function updateProfile() {
+        let name = document.getElementById("newName").value.trim();
+        let pass = document.getElementById("newPassword").value.trim();
+
+        if (!name && !pass) { alert("Enter something to update"); return; }
+
+        if (name) admin.adminName = name;
+        if (pass) admin.adminPassword = pass;
+
+        localStorage.setItem("smartCityAdmin", JSON.stringify(admin));
+        document.getElementById("adminName").innerText = admin.adminName;
+        alert("Profile updated successfully!");
+    }
+
+    // ----- COMPLAINT STATISTICS -----
+    let complaints = JSON.parse(localStorage.getItem("smartCityComplaints")) || [];
+    document.getElementById("totalComplaints").innerText = complaints.length;
+    document.getElementById("openComplaints").innerText = complaints.filter(c => c.status !== "Completed").length;
+    document.getElementById("closedComplaints").innerText = complaints.filter(c => c.status === "Completed").length;
+
+    // ===== CHART =====
+    new Chart(document.getElementById("complaintChart"), {
+        type: "doughnut",
+        data: {
+            labels: ["Pending / In Progress", "Completed"],
+            datasets: [{
+                data: [
+                    complaints.filter(c => c.status !== "Completed").length,
+                    complaints.filter(c => c.status === "Completed").length
+                ],
+                backgroundColor: ["#ff6384", "#7a05ff"]
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
+
+    // ----- LOGOUT -----
+    function logout() {
+        localStorage.removeItem("adminLoggedIn");
+        alert("Logged out successfully!");
+        window.location.href = "admin-login.html";
+    }
+</script>
+</body>
+</html>

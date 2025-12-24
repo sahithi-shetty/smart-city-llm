@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin – Forgot Password</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===== BODY & BACKGROUND ===== */
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    background-size: 400% 400%;
+    animation: bgAnimate 12s ease infinite;
+}
+
+@keyframes bgAnimate {
+    0%,100% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+}
+
+/* ===== PARTICLE CANVAS ===== */
+canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none;
+}
+
+/* ===== BOX ===== */
+.box {
+    width: 400px;
+    padding: 40px;
+    border-radius: 22px;
+    background: rgba(0,0,0,0.65);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    text-align: center;
+    box-shadow: 0 0 35px rgba(0,255,255,0.4);
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from {transform: translateY(25px); opacity: 0;}
+    to {transform: translateY(0); opacity: 1;}
+}
+
+h2 {
+    color: #00ffff;
+    font-size: 28px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 8px #00ffff, 0 0 12px #00ffea;
+}
+
+p {
+    color: #00ffff;
+    font-size: 14px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 4px #00ffff;
+}
+
+/* ===== INPUTS ===== */
+input {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 2px solid rgba(0,255,255,0.4);
+    background: rgba(0,0,0,0.5);
+    color: #00ffff;
+    font-size: 16px;
+    outline: none;
+    margin-bottom: 18px;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: #00ffea;
+    box-shadow: 0 0 12px #00ffff;
+}
+
+/* ===== BUTTON ===== */
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 10px;
+    border-radius: 14px;
+    border: none;
+    font-size: 18px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #00ffff, #00baff);
+    color: #001f2d;
+    cursor: pointer;
+    box-shadow: 0 0 12px #00ffff, 0 0 25px #00baff;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px #00ffff, 0 0 35px #00baff;
+}
+
+/* ===== LINKS ===== */
+a {
+    display: block;
+    margin-top: 15px;
+    color: #00ffff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+a:hover {
+    text-shadow: 0 0 8px #00ffff;
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="box">
+    <h2><i class="fa-solid fa-key"></i> Forgot Password</h2>
+    <p>Enter your admin email to receive a verification OTP.</p>
+
+    <input id="email" type="email" placeholder="Enter registered admin email">
+
+    <button onclick="sendOtp()">Send OTP</button>
+
+    <a href="admin-login.html"><i class="fa-solid fa-arrow-left"></i> Back to Login</a>
+</div>
+
+<script>
+// ===== OTP FUNCTION =====
+function sendOtp() {
+    let email = document.getElementById("email").value.trim();
+    let storedAdmin = JSON.parse(localStorage.getItem("smartCityAdmin"));
+
+    if (!storedAdmin) {
+        alert("No admin account found. Please sign up first.");
+        return;
+    }
+
+    if (email !== storedAdmin.adminEmail) {
+        alert("This email is not registered as admin.");
+        return;
+    }
+
+    let otp = Math.floor(1000 + Math.random() * 9000);
+    localStorage.setItem("adminResetEmail", email);
+    localStorage.setItem("adminResetOTP", otp.toString());
+
+    alert("OTP sent to your email (simulation). OTP = " + otp);
+    window.location.href = "admin-otp.html";
+}
+
+// ===== PARTICLE ANIMATION =====
+const canvas = document.getElementById("particles");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+class Particle {
+    constructor() {
+        this.x = Math.random()*canvas.width;
+        this.y = Math.random()*canvas.height;
+        this.radius = Math.random()*3+1;
+        this.speedX = Math.random()*0.5-0.25;
+        this.speedY = Math.random()*0.5-0.25;
+        this.alpha = Math.random()*0.6+0.2;
+    }
+    update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if(this.x<0)this.x=canvas.width;
+        if(this.x>canvas.width)this.x=0;
+        if(this.y<0)this.y=canvas.height;
+        if(this.y>canvas.height)this.y=0;
+    }
+    draw() {
+        ctx.fillStyle = `rgba(0,255,255,${this.alpha})`;
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+        ctx.fill();
+    }
+}
+
+let particles = [];
+for(let i=0;i<80;i++) particles.push(new Particle());
+
+function animate() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{p.update();p.draw();});
+    requestAnimationFrame(animate);
+}
+animate();
+window.addEventListener("resize",()=>{canvas.width=innerWidth; canvas.height=innerHeight;});
+</script>
+
+</body>
+</html>
